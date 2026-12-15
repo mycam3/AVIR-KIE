@@ -92,40 +92,8 @@ AVIR-KIE/
 
 ---
 
-## 5. Quick Start (Running the Live Demo)
 
-### Option A: 1-Click Launch (Windows)
-Double-click `start_demo.bat`. This automatically:
-1. Starts the FastAPI backend on `http://localhost:8000`
-2. Starts the Next.js frontend on `http://localhost:3000`
-3. Opens your default web browser to `http://localhost:3000`
-
-### Option B: 1-Click Launch (Linux / macOS)
-```bash
-chmod +x start_demo.sh
-./start_demo.sh
-```
-
-### Option C: Manual Launch
-0. **Config (optional):** copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env.local`. Without Supabase credentials the backend falls back to a local SQLite database.
-1. **Backend:**
-   ```bash
-   pip install -r requirements.txt
-   cd backend
-   python -m uvicorn api:app --host 0.0.0.0 --port 8000
-   ```
-2. **Frontend:**
-   ```bash
-   cd frontend
-   npm install
-   npm run build
-   npm run start -- -p 3000
-   ```
-3. Open `http://localhost:3000` in your browser. Log in with one of the local demo accounts seeded in `database/seed_data.sql`.
-
----
-
-## 6. Hardware Environment
+## 5. Hardware Environment
 
 All experiments, fine-tuning checkpoints, and latency measurements were executed on the team's dedicated workstation:
 - **GPU:** NVIDIA GeForce RTX 5060 Ti (16 GB GDDR7, 128-bit bus width, 448 GB/s bandwidth)
@@ -135,13 +103,13 @@ All experiments, fine-tuning checkpoints, and latency measurements were executed
 
 ---
 
-## 7. Dataset, model weights and demo video
+## 6. Dataset, model weights and demo video
 
 - **Dataset:** [Cammy154/vietinvoice-kie](https://huggingface.co/datasets/Cammy154/vietinvoice-kie) on Hugging Face (synthetic 10K set and real-world set; access on request).
-- **LoRA checkpoint** (~61 MB) and **demo video**: available on request.
+- **LoRA checkpoint** (~61 MB) and **demo video**: [Demo]([https://huggingface.co/datasets/Cammy154/vietinvoice-kie](https://drive.google.com/file/d/1_A5RiDu60fMadp8g7Isn39i6Ry0bjaK9/view?usp=drive_link))
 - Five sample receipts are included in `backend/templates_images/` for a quick test.
 
-## 8. Team
+## 7. Team
 
 Capstone team GSU26AI01, supervised by Mr. Nguyễn Hồng Hải (FPT University HCMC):
 Hà Minh Dũng (lead), Nguyễn Phước Đại, **Nguyễn Thị Mỹ Cẩm**, Nguyễn Khắc Vương.
