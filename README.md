@@ -50,10 +50,6 @@ Compared with earlier paradigms on the same 1,166-receipt test set:
 
 **Accuracy vs. speed.** Fine-tuning is the only approach that is both accurate (over 90% Macro-F1) and fast (under 10 s per receipt). It is also almost 3x faster than the zero-shot base model.
 
-<p align="center"><img src="assets/pareto_latency_f1.png" width="800" alt="Scatter plot of latency versus Macro-F1; the QLoRA models sit alone in the under 10 s, over 90% F1 corner"/></p>
-
-**What made the difference (2x2 ablation).** QLoRA adds 5.5 to 6.5 points of Macro-F1. The hierarchical output schema (Prompt v2) matters for tables: with flat arrays, fine-tuning lowered line-item recall to 93.5%, while the hierarchical schema raised it to 98.6%.
-
 <p align="center"><img src="assets/ablation.png" width="800" alt="Ablation: Macro-F1 and line-item recall for zero-shot vs QLoRA under Prompt v1 and Prompt v2"/></p>
 
 **Per field.** Header fields (seller, timestamp, total) reach 98 to 99% F1. The hardest fields are item quantity and unit price.
