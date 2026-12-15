@@ -4,7 +4,8 @@
 
 > Capstone project (AIP491), B.Sc. in Artificial Intelligence, FPT University Ho Chi Minh City, 2026.
 
-<p align="center"><img src="backend/templates_images/highland_template.jpg" width="260" alt="Sample receipt"/></p>
+<p align="center"><img src="assets/demo_extraction.jpg" width="900" alt="AVIR-KIE web app: a receipt image on the left, extracted seller, timestamp, line items and total on the right, with an arithmetic check"/></p>
+<p align="center"><em>Web app: upload or photograph a receipt, get structured fields and line items, with an automatic check that items add up to the total.</em></p>
 
 ---
 
@@ -17,29 +18,55 @@
 | Out-of-domain F1 / item recall (499 real MC-OCR receipts) | **74.1% / 88.3%** |
 | Inference latency | **8.25 s / document** on one RTX 5060 Ti 16 GB |
 
-Compared with earlier paradigms on the same test data:
+Compared with earlier paradigms on the same 1,166-receipt test set:
 
-| Approach | Macro-F1 |
-| :--- | :--- |
-| Regex + OCR (rule-based) | 52.42% |
-| OCR + LLM (two-stage) | 66.93% |
-| MiniCPM-V (zero-shot VLM) | 42.92% |
-| **Qwen3-VL 8B + QLoRA + Prompt v2 (ours)** | **93.35%** |
+| Approach | Latency | Item recall | Macro-F1 |
+| :--- | ---: | ---: | ---: |
+| DeepSeek-OCR + Regex (rule-based) | 7.78 s | 32.42% | 52.42% |
+| DeepSeek-OCR + Qwen2.5-7B (OCR + LLM) | 12.57 s | 86.38% | 66.93% |
+| MiniCPM-V 2.6 8B (zero-shot VLM) | 15.60 s | 54.22% | 42.92% |
+| Qwen3-VL 8B base (zero-shot, Prompt v2) | 22.72 s | 97.94% | 86.89% |
+| **Qwen3-VL 8B + QLoRA + Prompt v2 (ours)** | **8.25 s** | **98.63%** | **93.35%** |
 
 ## 2. What it does
 
 - Replaces a fragile multi-stage OCR pipeline (CRAFT → VietOCR → PhoBERT / LayoutLMv3) with a single **end-to-end vision-language model** that reads an invoice image and returns structured JSON (key fields and line items).
 - **Fine-tuning:** Qwen3-VL (8B) with 4-bit QLoRA (rank 16, alpha 32) and a hierarchical multi-line output schema ("Prompt v2").
-- **Data:** ~12K Vietnamese invoice/receipt images (synthetic templates rendered with Playwright, real photos, MC-OCR 2021), labelled with a hybrid OCR + LLM (Gemini) pipeline.
+- **Data:** 12,799 Vietnamese receipt images: 9,975 synthetic (14 templates rendered with Playwright), 1,678 real captures, and 1,146 MC-OCR 2021 receipts as an out-of-domain reference. Split 9,322 / 1,165 / 1,166 (train / val / test). Labelled with a hybrid OCR + LLM (Gemini) pipeline.
 - **Preprocessing:** YOLO11s-Pose quadrilateral detection for perspective correction, EXIF normalisation.
-- **Accounting check:** automatic arithmetic cross-verification (line items vs. subtotal / tax / total).
+- **Accounting check:** sums the line-item amounts and flags the receipt for manual review when the difference from the printed total exceeds 5%.
 - **App:** FastAPI inference service + Next.js dashboard (upload, extraction, history, chat), mobile capture page, Supabase or SQLite storage.
 
-## 3. Tech stack
+## 3. Architecture
+
+<p align="center"><img src="assets/architecture.png" width="850" alt="Offline adaptation pipeline (data synthesis, preprocessing, QLoRA fine-tuning, adapter export) feeding an online runtime microservice (ingestion, GPU inference, output validation, web UI)"/></p>
+
+- **Offline:** synthesize and capture data, preprocess, fine-tune Qwen3-VL-8B-Instruct with 4-bit NF4 QLoRA (r = 16, alpha = 32, dropout 0.05, on all attention and MLP projections). One epoch (1,166 steps) took about 4 hours with 7.2 GB peak VRAM on a 16 GB consumer GPU.
+- **Online:** FastAPI receives an image, runs the 4-bit base model + LoRA adapter, validates the JSON schema and the arithmetic, and returns results to the Next.js UI.
+
+## 4. Results
+
+<p align="center"><img src="assets/overall_performance.png" width="850" alt="Bar chart of Macro-F1, exact match and line-item recall for seven systems; the proposed Qwen3-VL LoRA v2 leads with 93.3% Macro-F1 and 98.6% item recall"/></p>
+
+**Accuracy vs. speed.** Fine-tuning is the only approach that is both accurate (over 90% Macro-F1) and fast (under 10 s per receipt). It is also almost 3x faster than the zero-shot base model.
+
+<p align="center"><img src="assets/pareto_latency_f1.png" width="800" alt="Scatter plot of latency versus Macro-F1; the QLoRA models sit alone in the under 10 s, over 90% F1 corner"/></p>
+
+**What made the difference (2x2 ablation).** QLoRA adds 5.5 to 6.5 points of Macro-F1. The hierarchical output schema (Prompt v2) matters for tables: with flat arrays, fine-tuning lowered line-item recall to 93.5%, while the hierarchical schema raised it to 98.6%.
+
+<p align="center"><img src="assets/ablation.png" width="800" alt="Ablation: Macro-F1 and line-item recall for zero-shot vs QLoRA under Prompt v1 and Prompt v2"/></p>
+
+**Per field.** Header fields (seller, timestamp, total) reach 98 to 99% F1. The hardest fields are item quantity and unit price.
+
+<p align="center"><img src="assets/per_field_f1.png" width="850" alt="Heatmap of F1 per field for each system across 8 receipt fields"/></p>
+
+**Out of domain.** On 499 real MC-OCR 2021 receipts the model was never trained on, it reaches 74.1% Macro-F1, 88.3% item recall and 98.4% valid JSON.
+
+## 5. Tech stack
 
 Python, PyTorch, Hugging Face Transformers, PEFT / QLoRA, bitsandbytes, PaddleOCR, YOLO, PhoBERT, LayoutLMv3, FastAPI, Next.js (TypeScript, Tailwind), Supabase / PostgreSQL, Docker.
 
-## 4. Repository Structure
+## 6. Repository Structure
 
 ```text
 AVIR-KIE/
@@ -93,7 +120,7 @@ AVIR-KIE/
 ---
 
 
-## 5. Hardware Environment
+## 7. Hardware Environment
 
 All experiments, fine-tuning checkpoints, and latency measurements were executed on the team's dedicated workstation:
 - **GPU:** NVIDIA GeForce RTX 5060 Ti (16 GB GDDR7, 128-bit bus width, 448 GB/s bandwidth)
@@ -103,13 +130,13 @@ All experiments, fine-tuning checkpoints, and latency measurements were executed
 
 ---
 
-## 6. Dataset, model weights and demo video
+## 8. Dataset, model weights and demo video
 
 - **Dataset:** [Cammy154/vietinvoice-kie](https://huggingface.co/datasets/Cammy154/vietinvoice-kie) on Hugging Face (synthetic 10K set and real-world set; access on request).
 - **LoRA checkpoint** (~61 MB) and **demo video**: [Demo](https://drive.google.com/file/d/1_A5RiDu60fMadp8g7Isn39i6Ry0bjaK9/view?usp=drive_link)
 - Five sample receipts are included in `backend/templates_images/` for a quick test.
 
-## 7. Team
+## 9. Team
 
 Capstone team GSU26AI01, supervised by Mr. Nguyễn Hồng Hải (FPT University HCMC):
 Hà Minh Dũng (lead), Nguyễn Phước Đại, **Nguyễn Thị Mỹ Cẩm**, Nguyễn Khắc Vương.
