@@ -106,7 +106,7 @@ All experiments, fine-tuning checkpoints, and latency measurements were executed
 ## 6. Dataset, model weights and demo video
 
 - **Dataset:** [Cammy154/vietinvoice-kie](https://huggingface.co/datasets/Cammy154/vietinvoice-kie) on Hugging Face (synthetic 10K set and real-world set; access on request).
-- **LoRA checkpoint** (~61 MB) and **demo video**: [Demo]([https://huggingface.co/datasets/Cammy154/vietinvoice-kie](https://drive.google.com/file/d/1_A5RiDu60fMadp8g7Isn39i6Ry0bjaK9/view?usp=drive_link))
+- **LoRA checkpoint** (~61 MB) and **demo video**: [Demo](https://drive.google.com/file/d/1_A5RiDu60fMadp8g7Isn39i6Ry0bjaK9/view?usp=drive_link)
 - Five sample receipts are included in `backend/templates_images/` for a quick test.
 
 ## 7. Team
