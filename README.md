@@ -136,9 +136,3 @@ All experiments, fine-tuning checkpoints, and latency measurements were executed
 
 Capstone team GSU26AI01, supervised by Mr. Nguyễn Hồng Hải (FPT University HCMC):
 Hà Minh Dũng (lead), Nguyễn Phước Đại, **Nguyễn Thị Mỹ Cẩm**, Nguyễn Khắc Vương.
-
-### My contribution (Nguyễn Thị Mỹ Cẩm, AI Engineer)
-
-- **Real-world data:** collected and curated **VietInvoice-Real**, 1,678 photos of physical Vietnamese receipts used for training and for testing on real capture conditions.
-- **Performance profiling:** measured inference latency and GPU memory for the benchmarked models, the basis of the latency vs. Macro-F1 analysis (QLoRA model: 8.25 s/receipt vs. 22.72 s for the zero-shot base).
-- **Frontend:** built the Next.js 14 + Tailwind CSS web app: extraction view, side-by-side model comparison, Q&A chat, receipt history and the mobile capture page.
