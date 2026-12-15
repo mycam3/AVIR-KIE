@@ -137,7 +137,9 @@ All experiments, fine-tuning checkpoints, and latency measurements were executed
 
 ## 7. Dataset, model weights and demo video
 
-The 12K-image dataset, the LoRA checkpoint (~61 MB) and the demo video are too large for GitHub. See [DATASET_AND_DEMO_LINKS.md](DATASET_AND_DEMO_LINKS.md) for the Google Drive links. Five sample receipts are included in `backend/templates_images/` for a quick test.
+- **Dataset:** [Cammy154/vietinvoice-kie](https://huggingface.co/datasets/Cammy154/vietinvoice-kie) on Hugging Face (synthetic 10K set and real-world set; access on request).
+- **LoRA checkpoint** (~61 MB) and **demo video**: available on request.
+- Five sample receipts are included in `backend/templates_images/` for a quick test.
 
 ## 8. Team
 
